@@ -1,0 +1,328 @@
+<!doctype html>
+<html>
+<head>
+    <title>Compare Page List</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-wiki1: #3b82f6;
+            --color-wiki2: #10b981;
+            --color-common: #8b5cf6;
+            --color-unique1: #ef4444;
+            --color-unique2: #f59e0b;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 p-6">
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-900 mb-6 text-center">Wiki Template Comparison</h1>
+        
+        <!-- Input Section -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6" id="input-section">
+            <h2 class="text-xl font-semibold mb-4">Input Your Template Lists</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Wiki 1 Templates</label>
+                    <div class="mb-3">
+                        <input type="text" id="wiki1-link" placeholder="Enter Wiki 1 base URL (e.g., https://utaite.wiki)" 
+                               class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    </div>
+                    <textarea id="wiki1-input" placeholder="Paste your Wiki 1 template list here (one per line)..." 
+                              class="w-full h-40 p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Wiki 2 Templates</label>
+                    <div class="mb-3">
+                        <input type="text" id="wiki2-link" placeholder="Enter Wiki 2 base URL (e.g., https://example.wikia.com)" 
+                               class="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
+                    </div>
+                    <textarea id="wiki2-input" placeholder="Paste your Wiki 2 template list here (one per line)..." 
+                              class="w-full h-40 p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 font-mono text-sm"></textarea>
+                </div>
+            </div>
+            <div class="mt-4 flex justify-center">
+                <button id="compare-btn" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Compare Templates
+                </button>
+            </div>
+        </div>
+        
+        <!-- Results Section (initially hidden) -->
+        <div id="results-section" class="hidden">
+            <!-- Summary Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h3 class="font-semibold text-wiki1">Wiki 1 Total</h3>
+                    <p class="text-2xl font-bold" id="wiki1-total">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h3 class="font-semibold text-wiki2">Wiki 2 Total</h3>
+                    <p class="text-2xl font-bold" id="wiki2-total">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h3 class="font-semibold text-common">Common Templates</h3>
+                    <p class="text-2xl font-bold" id="common-total">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h3 class="font-semibold text-gray-600">Unique Templates</h3>
+                    <p class="text-2xl font-bold" id="unique-total">0</p>
+                </div>
+            </div>
+            
+            <!-- Filter Controls -->
+            <div class="bg-white p-4 rounded-lg shadow mb-6">
+                <h3 class="font-semibold mb-3">Filter Options</h3>
+                <div class="flex flex-wrap gap-4">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="show-common" checked class="mr-2">
+                        <span class="text-common">Show Common Templates</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="show-unique1" checked class="mr-2">
+                        <span class="text-unique1">Show Wiki 1 Only</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="show-unique2" checked class="mr-2">
+                        <span class="text-unique2">Show Wiki 2 Only</span>
+                    </label>
+                </div>
+                <div class="mt-3">
+                    <input type="text" id="search-filter" placeholder="Search templates..." 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            
+            <!-- Comparison Table -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-0">
+                    <!-- Wiki 1 Column -->
+                    <div class="border-r border-gray-200">
+                        <div class="bg-wiki1 text-white p-4 font-semibold">
+                            Wiki 1 Templates
+                        </div>
+                        <div class="p-4 max-h-96 overflow-y-auto" id="wiki1-list">
+                            <!-- Templates will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Wiki 2 Column -->
+                    <div>
+                        <div class="bg-wiki2 text-white p-4 font-semibold">
+                            Wiki 2 Templates
+                        </div>
+                        <div class="p-4 max-h-96 overflow-y-auto" id="wiki2-list">
+                            <!-- Templates will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Legend -->
+            <div class="mt-6 bg-white p-4 rounded-lg shadow">
+                <h3 class="font-semibold mb-3">Legend</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-common rounded mr-2"></div>
+                        <span>Common to both wikis</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-unique1 rounded mr-2"></div>
+                        <span>Wiki 1 only</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-unique2 rounded mr-2"></div>
+                        <span>Wiki 2 only</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- New Comparison Button -->
+            <div class="mt-6 text-center">
+                <button id="new-comparison-btn" class="px-6 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500">
+                    Start New Comparison
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let wiki1Templates = [];
+        let wiki2Templates = [];
+        let commonTemplates = [];
+        let wiki1OnlyTemplates = [];
+        let wiki2OnlyTemplates = [];
+        let wiki1BaseUrl = '';
+        let wiki2BaseUrl = '';
+        
+        // Parse input text into array of templates
+        function parseTemplates(text) {
+            return text
+                .split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+        }
+        
+        // Analyze templates
+        function analyzeTemplates() {
+            const wiki1Set = new Set(wiki1Templates);
+            const wiki2Set = new Set(wiki2Templates);
+            
+            commonTemplates = wiki1Templates.filter(t => wiki2Set.has(t));
+            wiki1OnlyTemplates = wiki1Templates.filter(t => !wiki2Set.has(t));
+            wiki2OnlyTemplates = wiki2Templates.filter(t => !wiki1Set.has(t));
+        }
+        
+        // Update stats
+        function updateStats() {
+            document.getElementById('wiki1-total').textContent = wiki1Templates.length;
+            document.getElementById('wiki2-total').textContent = wiki2Templates.length;
+            document.getElementById('common-total').textContent = commonTemplates.length;
+            document.getElementById('unique-total').textContent = wiki1OnlyTemplates.length + wiki2OnlyTemplates.length;
+        }
+        
+        // Format URL to ensure it has proper structure
+        function formatWikiUrl(baseUrl) {
+            if (!baseUrl) return '';
+            
+            // Remove trailing slash if present
+            baseUrl = baseUrl.replace(/\/$/, '');
+            
+            // Add https:// if no protocol is specified
+            if (!baseUrl.match(/^https?:\/\//)) {
+                baseUrl = 'https://' + baseUrl;
+            }
+            
+            return baseUrl;
+        }
+        
+        // Create template item HTML with link
+        function createTemplateItem(template, type, baseUrl) {
+            const colorClass = {
+                'common': 'border-l-4 border-common bg-purple-50',
+                'unique1': 'border-l-4 border-unique1 bg-red-50',
+                'unique2': 'border-l-4 border-unique2 bg-yellow-50'
+            };
+            
+            let content = `<span class="font-mono">${template}</span>`;
+            
+            if (baseUrl) {
+                const formattedUrl = formatWikiUrl(baseUrl);
+                const templateUrl = `${formattedUrl}/wiki/${encodeURIComponent(template)}`;
+                content = `<a href="${templateUrl}" target="_blank" class="font-mono text-blue-600 hover:text-blue-800 hover:underline">${template}</a>`;
+            }
+            
+            return `
+                <div class="template-item ${colorClass[type]} p-2 mb-1 rounded text-sm" data-type="${type}" data-template="${template.toLowerCase()}">
+                    ${content}
+                </div>
+            `;
+        }
+        
+        // Populate lists
+        function populateLists() {
+            const wiki1List = document.getElementById('wiki1-list');
+            const wiki2List = document.getElementById('wiki2-list');
+            
+            // Wiki 1 list
+            let wiki1HTML = '';
+            commonTemplates.forEach(template => {
+                wiki1HTML += createTemplateItem(template, 'common', wiki1BaseUrl);
+            });
+            wiki1OnlyTemplates.forEach(template => {
+                wiki1HTML += createTemplateItem(template, 'unique1', wiki1BaseUrl);
+            });
+            wiki1List.innerHTML = wiki1HTML;
+            
+            // Wiki 2 list
+            let wiki2HTML = '';
+            commonTemplates.forEach(template => {
+                wiki2HTML += createTemplateItem(template, 'common', wiki2BaseUrl);
+            });
+            wiki2OnlyTemplates.forEach(template => {
+                wiki2HTML += createTemplateItem(template, 'unique2', wiki2BaseUrl);
+            });
+            wiki2List.innerHTML = wiki2HTML;
+        }
+        
+        // Filter functionality
+        function applyFilters() {
+            const showCommon = document.getElementById('show-common').checked;
+            const showUnique1 = document.getElementById('show-unique1').checked;
+            const showUnique2 = document.getElementById('show-unique2').checked;
+            const searchTerm = document.getElementById('search-filter').value.toLowerCase();
+            
+            document.querySelectorAll('.template-item').forEach(item => {
+                const type = item.getAttribute('data-type');
+                const templateName = item.getAttribute('data-template');
+                
+                let show = true;
+                
+                // Type filter
+                if (type === 'common' && !showCommon) show = false;
+                if (type === 'unique1' && !showUnique1) show = false;
+                if (type === 'unique2' && !showUnique2) show = false;
+                
+                // Search filter
+                if (searchTerm && !templateName.includes(searchTerm)) show = false;
+                
+                item.style.display = show ? 'block' : 'none';
+            });
+        }
+        
+        // Compare button handler
+        document.getElementById('compare-btn').addEventListener('click', function() {
+            const wiki1Input = document.getElementById('wiki1-input').value.trim();
+            const wiki2Input = document.getElementById('wiki2-input').value.trim();
+            
+            if (!wiki1Input || !wiki2Input) {
+                alert('Please enter templates for both wikis before comparing.');
+                return;
+            }
+            
+            // Get wiki URLs
+            wiki1BaseUrl = document.getElementById('wiki1-link').value.trim();
+            wiki2BaseUrl = document.getElementById('wiki2-link').value.trim();
+            
+            // Parse inputs
+            wiki1Templates = parseTemplates(wiki1Input);
+            wiki2Templates = parseTemplates(wiki2Input);
+            
+            // Analyze and display results
+            analyzeTemplates();
+            updateStats();
+            populateLists();
+            
+            // Show results section and hide input section
+            document.getElementById('input-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+        });
+        
+        // New comparison button handler
+        document.getElementById('new-comparison-btn').addEventListener('click', function() {
+            // Clear inputs
+            document.getElementById('wiki1-input').value = '';
+            document.getElementById('wiki2-input').value = '';
+            document.getElementById('wiki1-link').value = '';
+            document.getElementById('wiki2-link').value = '';
+            document.getElementById('search-filter').value = '';
+            
+            // Reset filters
+            document.getElementById('show-common').checked = true;
+            document.getElementById('show-unique1').checked = true;
+            document.getElementById('show-unique2').checked = true;
+            
+            // Show input section and hide results section
+            document.getElementById('input-section').classList.remove('hidden');
+            document.getElementById('results-section').classList.add('hidden');
+        });
+        
+        // Filter event listeners
+        document.getElementById('show-common').addEventListener('change', applyFilters);
+        document.getElementById('show-unique1').addEventListener('change', applyFilters);
+        document.getElementById('show-unique2').addEventListener('change', applyFilters);
+        document.getElementById('search-filter').addEventListener('input', applyFilters);
+    </script>
+</body>
+</html>

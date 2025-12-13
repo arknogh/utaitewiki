@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Utaite Wiki – File Housekeeping</title>
+
+  <!-- Tailwind CSS (CDN). If you specifically need Tailwind v4, swap this for your built CSS. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .shimmer {
+      background: linear-gradient(90deg, rgba(0,0,0,0.06) 25%, rgba(0,0,0,0.12) 37%, rgba(0,0,0,0.06) 63%);
+      background-size: 400% 100%;
+      animation: shimmer 1.4s ease infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="text-xl font-bold">Utaite Wiki – File Housekeeping</h1>
+        <p class="text-sm text-slate-600">Lists files from File namespace, shows thumbnails, categories, and quick edit links. Includes copyable license templates.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <!-- NEW: Host selector -->
+        <label class="text-sm text-slate-600">Host:</label>
+        <select id="hostSelect" class="px-2 py-1 border border-slate-300 rounded">
+          <option value="miraheze" selected>Miraheze</option>
+          <option value="fandom">Fandom</option>
+        </select>
+
+        <label class="text-sm text-slate-600">Batch size:</label>
+        <select id="batchSize" class="px-2 py-1 border border-slate-300 rounded">
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+          <option value="200">200</option>
+          <option value="500">500</option>
+        </select>
+        <button id="btnLoadFirst" class="px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700">Load first</button>
+        <button id="btnLoadMore" class="px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-40" disabled>Load more</button>
+        <button id="btnLoadAll" class="px-3 py-1.5 bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:opacity-40" disabled>Load all</button>
+        <button id="btnStop" class="px-3 py-1.5 bg-rose-600 text-white rounded hover:bg-rose-700 disabled:opacity-40" disabled>Stop</button>
+
+        <!-- Guide button -->
+        <button id="btnGuide" class="px-3 py-1.5 bg-slate-700 text-white rounded hover:bg-slate-800">Guide</button>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 pb-3">
+      <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchInput" type="text" placeholder="Filter by filename…" class="w-72 px-3 py-2 border border-slate-300 rounded" />
+          <select id="extFilter" class="px-2 py-2 border border-slate-300 rounded">
+            <option value="">All extensions</option>
+            <option value="png">.png</option>
+            <option value="jpg">.jpg</option>
+            <option value="jpeg">.jpeg</option>
+            <option value="gif">.gif</option>
+            <option value="svg">.svg</option>
+            <option value="webp">.webp</option>
+          </select>
+
+          <!-- Category filter -->
+          <select id="catFilter" class="px-2 py-2 border border-slate-300 rounded min-w-[16rem]">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="text-sm text-slate-600">
+          <span id="stats">0 files</span>
+          <span id="contInfo" class="ml-2 text-slate-400"></span>
+        </div>
+      </div>
+      <div id="notice" class="mt-2 hidden text-sm text-amber-700 bg-amber-100 border border-amber-200 rounded px-3 py-2"></div>
+      <div id="error" class="mt-2 hidden text-sm text-rose-700 bg-rose-100 border border-rose-200 rounded px-3 py-2"></div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
+    <section>
+      <div id="grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-fr"></div>
+      <div id="loading" class="mt-6 hidden">
+        <div class="flex gap-2 items-center text-slate-600">
+          <div class="h-4 w-4 rounded-full border-2 border-slate-300 border-t-slate-600 animate-spin"></div>
+          <span>Loading…</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="bg-white border border-slate-200 rounded-lg p-4 sticky top-[96px] h-fit">
+      <h2 class="font-semibold mb-2">License & Media Templates</h2>
+      <input id="tplSearch" type="text" placeholder="Search templates…" class="w-full px-3 py-2 border border-slate-300 rounded mb-3" />
+      <div id="tplList" class="space-y-3 max-h-[70vh] overflow-auto pr-1"></div>
+    </aside>
+  </main>
+
+  <template id="cardTemplate">
+    <article class="rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col">
+      <div class="aspect-video bg-slate-100 flex items-center justify-center overflow-hidden">
+        <img class="w-full h-full object-contain" alt="" />
+      </div>
+      <div class="p-3 space-y-2 flex-1 flex flex-col">
+        <div class="text-sm font-medium break-words filename"></div>
+        <div class="text-xs text-slate-500 meta"></div>
+
+        <!-- Categories block -->
+        <div class="mt-1 space-y-1 categoriesBlock">
+          <div class="text-xs text-slate-500">Categories</div>
+          <div class="flex flex-wrap gap-1 catVisible"></div>
+          <div class="catHiddenSection hidden">
+            <div class="text-xs text-slate-500 mt-1">Hidden</div>
+            <div class="flex flex-wrap gap-1 catHidden"></div>
+          </div>
+        </div>
+
+        <div class="mt-auto pt-2 flex flex-wrap gap-2">
+          <a class="px-2 py-1 text-xs bg-blue-50 text-blue-700 border border-blue-200 rounded hover:bg-blue-100 editLink" target="_blank" rel="noopener">Edit</a>
+          <a class="px-2 py-1 text-xs bg-slate-50 text-slate-700 border border-slate-200 rounded hover:bg-slate-100 pageLink" target="_blank" rel="noopener">Page</a>
+          <a class="px-2 py-1 text-xs bg-slate-50 text-slate-700 border border-slate-200 rounded hover:bg-slate-100 fileLink" target="_blank" rel="noopener">File</a>
+          <button class="px-2 py-1 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded hover:bg-emerald-100 copyWikitext">Copy [[File:…]]</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <!-- Guide modal -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="absolute inset-0 bg-black/40" data-close="overlay"></div>
+    <div class="relative mx-auto my-8 max-w-3xl p-4 pointer-events-none sm:mt-20">
+      <div class="pointer-events-auto bg-white rounded-lg shadow-xl border border-slate-200">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+          <h3 id="guideTitle" class="text-lg font-semibold">How to use — File Housekeeping</h3>
+          <button id="guideClose" class="p-2 rounded hover:bg-slate-100" aria-label="Close guide">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 8.586l4.95-4.95 1.414 1.414L11.414 10l4.95 4.95-1.414 1.414L10 11.414l-4.95 4.95-1.414-1.414L8.586 10l-4.95-4.95L5.05 3.636 10 8.586z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+        </div>
+        <div class="px-4 py-4 space-y-4 text-sm text-slate-700">
+          <div>
+            <div class="font-semibold text-slate-800">Loading controls</div>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li>Host: choose either Miraheze or Fandom. Switching host resets the view.</li>
+              <li>Batch size: how many files per request to MediaWiki.</li>
+              <li>Load first: loads the first batch from the File namespace (sorted by name).</li>
+              <li>Load more: gets the next batch after what you’ve loaded.</li>
+              <li>Load all: keeps fetching until the end. Use Stop to cancel.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-semibold text-slate-800">Filters</div>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li>Filename: text match on file name.</li>
+              <li>Extension: filter by image file extension (.png, .jpg, etc.).</li>
+              <li>Category: show only files that are in the selected category (includes hidden categories).</li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-semibold text-slate-800">Cards</div>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li>Thumbnail + metadata: MIME, size, dimensions, uploader, timestamp.</li>
+              <li>Categories: visible and hidden groups; click a chip to open the category page.</li>
+              <li>Actions: Edit (wikitext), Page (file description), File (original), Copy [[File:…]] to clipboard.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="font-semibold text-slate-800">License & templates pane</div>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li>Search templates; Copy {{…}} injects template wikitext to clipboard.</li>
+              <li>Template opens the template page in a new tab.</li>
+            </ul>
+          </div>
+          <div class="text-xs text-slate-500">
+            Tip: The Category filter options are built from the files you’ve loaded into the page so far.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- Hosts (NEW) ----
+    const HOSTS = {
+      miraheze: {
+        key: 'miraheze',
+        label: 'Miraheze',
+        api: 'https://utaite.wiki/w/api.php',
+        wiki: 'https://utaite.wiki/wiki/'
+      },
+      fandom: {
+        key: 'fandom',
+        label: 'Fandom',
+        api: 'https://utaite.fandom.com/api.php',
+        wiki: 'https://utaite.fandom.com/wiki/'
+      }
+    };
+
+    // ---- Config: Templates ----
+    const TEMPLATE_GROUPS = [
+      {
+        title: 'Creative Commons',
+        items: [
+          { name: 'Cc-by-4.0', label: 'Creative Commons Attribution' },
+          { name: 'Cc-by-sa-4.0', label: 'Creative Commons Attribution-ShareAlike' },
+          { name: 'Cc-by-nc-4.0', label: 'Creative Commons Attribution-NonCommercial' },
+          { name: 'Cc-by-nc-sa-4.0', label: 'Creative Commons Attribution-NonCommercial-ShareAlike' },
+        ],
+      },
+      { title: 'Fair Use', items: [{ name: 'Fairuse', label: 'Fair Use' }] },
+      { title: 'Public Domain', items: [{ name: 'PD', label: 'Public Domain' }] },
+      { title: 'From Wikimedia', items: [{ name: 'From Wikimedia', label: 'From Wikimedia' }] },
+      {
+        title: 'Media categories – Utaite',
+        items: [
+          { name: 'Official Avatars', label: 'OFFICIAL avatars' },
+          { name: 'Real Life Photos', label: 'REAL LIFE photos (concerts, twitter, lives etc)' },
+          { name: 'Song Avatars', label: 'SONG avatars (used in PVs)' },
+          { name: 'Anikora Thumbnail', label: 'ANIKORA thumbnail' },
+        ],
+      },
+      {
+        title: 'Media categories – Media',
+        items: [
+          { name: 'Single and Album Covers', label: 'Single & ALBUM covers (also compilation albums)' },
+          { name: 'Music Video Thumbnail', label: 'Music Video Thumbnail' },
+          { name: 'Famous Utattemita Song Pictures', label: 'Pictures used for FAMOUS UTATTEMITA SONGS' },
+        ],
+      },
+      {
+        title: 'Media categories – Misc.',
+        items: [
+          { name: 'Fan Depictions', label: 'FAN depictions (used in the Template:Utaite infobox)' },
+          { name: 'Icons and Logos', label: 'Icons, logos and TRADEMARK items' },
+          { name: 'Avatar Illustrators', label: 'Pictures used for AVATAR ILLUSTRATORS' },
+          { name: 'Guides and Tutorials Images', label: 'Images used for tutorials, guides, or rules explanations' },
+          { name: 'Copyright Free Materials', label: 'Copyright Free Materials' },
+        ],
+      },
+      { title: 'Media categories – Users', items: [{ name: 'User profile', label: 'User profile picture' }] },
+      {
+        title: 'Other',
+        items: [
+          { name: 'Self', label: 'Uploaded by image copyright owner' },
+          { name: 'Permission', label: 'Uploaded with permission from the copyright owner' },
+          { name: 'No license', label: 'No license' },
+          { name: 'Other free', label: 'Other free' },
+        ],
+      },
+    ];
+
+    // ---- State ----
+    const state = {
+      hostKey: 'miraheze', // NEW: current host
+      pages: new Map(),
+      order: [],
+      continue: null,
+      isLoading: false,
+      abortController: null,
+      filters: { query: '', ext: '', cat: '' },
+    };
+
+    // ---- DOM ----
+    const $grid = document.getElementById('grid');
+    const $cardTpl = document.getElementById('cardTemplate');
+    const $stats = document.getElementById('stats');
+    const $contInfo = document.getElementById('contInfo');
+    const $notice = document.getElementById('notice');
+    const $error = document.getElementById('error');
+    const $loading = document.getElementById('loading');
+
+    const $hostSelect = document.getElementById('hostSelect'); // NEW
+    const $btnLoadFirst = document.getElementById('btnLoadFirst');
+    const $btnLoadMore = document.getElementById('btnLoadMore');
+    const $btnLoadAll = document.getElementById('btnLoadAll');
+    const $btnStop = document.getElementById('btnStop');
+    const $batchSize = document.getElementById('batchSize');
+
+    const $searchInput = document.getElementById('searchInput');
+    const $extFilter = document.getElementById('extFilter');
+    const $catFilter = document.getElementById('catFilter');
+
+    const $tplSearch = document.getElementById('tplSearch');
+    const $tplList = document.getElementById('tplList');
+
+    // Guide modal DOM
+    const $btnGuide = document.getElementById('btnGuide');
+    const $guideModal = document.getElementById('guideModal');
+    const $guideClose = document.getElementById('guideClose');
+
+    // ---- Helpers ----
+    function currentHost() { return HOSTS[state.hostKey] || HOSTS.miraheze; }
+    function getApiBase() { return currentHost().api; }
+    function wikiBase() { return currentHost().wiki; }
+
+    function encodeTitleForUrl(title) {
+      return encodeURIComponent(title.replace(/ /g, '_'));
+    }
+    function fmtBytes(bytes) {
+      if (!bytes && bytes !== 0) return '';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      let i = 0, v = bytes;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return `${v.toFixed(v >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+    }
+    function filenameFromTitle(title) { return title.replace(/^File:/i, ''); }
+    function extFromFilename(name) { const i = name.lastIndexOf('.'); return i > -1 ? name.slice(i + 1).toLowerCase() : ''; }
+    function displayNameFromName(name) { return name.replace(/_/g, ' '); }
+    function buildEditUrl(title) { return `${wikiBase()}${encodeTitleForUrl(title)}?action=edit`; }
+    function buildPageUrl(fullurl, title) { return fullurl || `${wikiBase()}${encodeTitleForUrl(title)}`; }
+    function buildFileUrl(imageinfo) { return imageinfo?.url || ''; }
+    function buildThumbUrl(imageinfo) { return imageinfo?.thumburl || imageinfo?.url || ''; }
+    function wikitextFileInclude(title) { return `[[${title}]]`; }
+    function categoryDisplayName(catTitle) { return catTitle.replace(/^Category:/i, '').replace(/_/g, ' '); }
+    function categoryUrl(catTitle) { return `${wikiBase()}${encodeTitleForUrl(catTitle)}`; }
+
+    function setLoading(is) {
+      state.isLoading = is;
+      $loading.classList.toggle('hidden', !is);
+      $btnStop.disabled = !is;
+      $btnLoadFirst.disabled = is;
+      $btnLoadMore.disabled = is || !state.continue;
+      $btnLoadAll.disabled = is || !state.continue;
+    }
+    function showNotice(msg) { $notice.textContent = msg; $notice.classList.remove('hidden'); setTimeout(() => $notice.classList.add('hidden'), 4000); }
+    function showError(msg) { $error.textContent = msg; $error.classList.remove('hidden'); }
+    function clearError() { $error.classList.add('hidden'); $error.textContent = ''; }
+    function updateStats() {
+      const total = state.order.length;
+      $stats.textContent = `${total} file${total === 1 ? '' : 's'}`;
+      $contInfo.textContent = state.continue ? 'More available…' : (total ? 'End of list.' : '');
+      $btnLoadMore.disabled = !state.continue || state.isLoading;
+      $btnLoadAll.disabled = !state.continue || state.isLoading;
+    }
+
+    // ---- Category options ----
+    function getAllCategoriesMap() {
+      const map = new Map();
+      for (const pid of state.order) {
+        const p = state.pages.get(pid);
+        if (!p) continue;
+        const cats = p.categories || [];
+        for (const c of cats) {
+          const t = c.title;
+          map.set(t, (map.get(t) || 0) + 1);
+        }
+      }
+      return map;
+    }
+    function updateCategoryOptions() {
+      const prev = $catFilter.value;
+      const map = getAllCategoriesMap();
+      const entries = Array.from(map.entries())
+        .sort((a, b) => categoryDisplayName(a[0]).localeCompare(categoryDisplayName(b[0])));
+      $catFilter.textContent = '';
+      const optAll = document.createElement('option');
+      optAll.value = '';
+      optAll.textContent = 'All categories';
+      $catFilter.appendChild(optAll);
+      entries.forEach(([title, count]) => {
+        const opt = document.createElement('option');
+        opt.value = title;
+        opt.textContent = `${categoryDisplayName(title)} (${count})`;
+        $catFilter.appendChild(opt);
+      });
+      if (prev && map.has(prev)) {
+        $catFilter.value = prev;
+      } else {
+        $catFilter.value = '';
+        state.filters.cat = '';
+      }
+      $catFilter.disabled = entries.length === 0;
+      $catFilter.title = entries.length === 0 ? 'Load some files to populate category options' : 'Filter by category';
+    }
+
+    // ---- Rendering ----
+    function renderCards() {
+      const q = state.filters.query.trim().toLowerCase();
+      const ext = state.filters.ext;
+      const cat = state.filters.cat;
+
+      $grid.textContent = '';
+      const frag = document.createDocumentFragment();
+
+      for (const pid of state.order) {
+        const p = state.pages.get(pid);
+        if (!p) continue;
+        const title = p.title;
+        const name = filenameFromTitle(title);
+        const displayName = displayNameFromName(name);
+        const fileExt = extFromFilename(name);
+
+        if (q && !displayName.toLowerCase().includes(q)) continue;
+        if (ext && fileExt !== ext) continue;
+        if (cat) {
+          const cats = p.categories || [];
+          const hasCat = cats.some(c => c.title === cat);
+          if (!hasCat) continue;
+        }
+
+        const ii = p.imageinfo?.[0];
+        const card = $cardTpl.content.firstElementChild.cloneNode(true);
+
+        const $img = card.querySelector('img');
+        $img.src = buildThumbUrl(ii);
+        $img.alt = displayName;
+
+        card.querySelector('.filename').textContent = displayName;
+
+        const metaBits = [];
+        if (ii?.mime) metaBits.push(ii.mime);
+        if (ii?.size) metaBits.push(fmtBytes(ii.size));
+        if (ii?.width && ii?.height) metaBits.push(`${ii.width}×${ii.height}`);
+        if (ii?.user) metaBits.push(`by ${ii.user}`);
+        if (ii?.timestamp) metaBits.push(new Date(ii.timestamp).toLocaleString());
+        card.querySelector('.meta').textContent = metaBits.join(' • ');
+
+        const editUrl = buildEditUrl(title);
+        const pageUrl = buildPageUrl(p.fullurl, title);
+        const fileUrl = buildFileUrl(ii);
+        card.querySelector('.editLink').href = editUrl;
+        card.querySelector('.pageLink').href = pageUrl;
+        card.querySelector('.fileLink').href = fileUrl;
+
+        // Categories
+        const cats = p.categories || [];
+        const hiddenCats = cats.filter(c => typeof c.hidden !== 'undefined');
+        const visibleCats = cats.filter(c => typeof c.hidden === 'undefined');
+
+        const $vis = card.querySelector('.catVisible');
+        const $hiddenWrap = card.querySelector('.catHiddenSection');
+        const $hidden = card.querySelector('.catHidden');
+
+        function makeChip(ctitle, isHidden) {
+          const a = document.createElement('a');
+          a.href = categoryUrl(ctitle);
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.title = isHidden ? 'Hidden category' : 'Category';
+          a.className = 'px-1.5 py-0.5 text-[11px] rounded border ' +
+            (isHidden ? 'bg-zinc-50 text-zinc-600 border-zinc-200' : 'bg-slate-50 text-slate-700 border-slate-200') +
+            ' hover:bg-slate-100';
+          a.textContent = categoryDisplayName(ctitle);
+          return a;
+        }
+
+        if (visibleCats.length) {
+          visibleCats.forEach(c => $vis.appendChild(makeChip(c.title, false)));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'text-[11px] text-slate-400';
+          span.textContent = 'None';
+          $vis.appendChild(span);
+        }
+
+        if (hiddenCats.length) {
+          $hiddenWrap.classList.remove('hidden');
+          hiddenCats.forEach(c => $hidden.appendChild(makeChip(c.title, true)));
+        }
+
+        const $copyBtn = card.querySelector('.copyWikitext');
+        $copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(wikitextFileInclude(title));
+            $copyBtn.textContent = 'Copied!';
+            setTimeout(() => { $copyBtn.textContent = 'Copy [[File:…]]'; }, 1200);
+          } catch (e) {
+            showError('Clipboard copy failed. ' + e.message);
+          }
+        });
+
+        frag.appendChild(card);
+      }
+      $grid.appendChild(frag);
+      updateCategoryOptions();
+      updateStats();
+    }
+
+    // ---- API ----
+    function buildQueryParams(gaicontinue, limit) {
+      const params = new URLSearchParams({
+        action: 'query',
+        format: 'json',
+        origin: '*',
+        generator: 'allimages',
+        gaisort: 'name',
+        gailimit: String(limit || 50),
+        prop: 'imageinfo|info|categories',
+        inprop: 'url',
+        iiprop: 'url|size|mime|user|timestamp|sha1|dimensions',
+        iiurlwidth: '320',
+        iiurlheight: '320',
+        clprop: 'hidden',
+        cllimit: 'max'
+      });
+      if (gaicontinue) params.set('gaicontinue', gaicontinue);
+      return params;
+    }
+
+    async function fetchBatch(gaicontinue, limit) {
+      clearError();
+      if (state.abortController) state.abortController.abort();
+      state.abortController = new AbortController();
+
+      const url = `${getApiBase()}?${buildQueryParams(gaicontinue, limit).toString()}`;
+      const res = await fetch(url, { signal: state.abortController.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data;
+    }
+
+    function mergePages(data) {
+      if (!data?.query?.pages) return 0;
+      let added = 0;
+      for (const page of Object.values(data.query.pages)) {
+        if (!page || !page.title || !/^File:/i.test(page.title)) continue;
+        const pid = page.pageid;
+        const existed = state.pages.has(pid);
+        state.pages.set(pid, page);
+        if (!existed) state.order.push(pid), added++;
+      }
+      return added;
+    }
+
+    async function loadFirst() {
+      if (state.isLoading) return;
+      setLoading(true);
+      $grid.textContent = '';
+      state.pages.clear();
+      state.order = [];
+      state.continue = null;
+
+      try {
+        const limit = Number($batchSize.value) || 50;
+        const data = await fetchBatch(null, limit);
+        mergePages(data);
+        state.continue = data.continue || null;
+        renderCards();
+        if (!state.continue) showNotice('Reached end; no more files.');
+      } catch (e) {
+        showError('Failed to load: ' + e.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function loadMore() {
+      if (state.isLoading || !state.continue) return;
+      setLoading(true);
+      try {
+        const limit = Number($batchSize.value) || 50;
+        const data = await fetchBatch(state.continue.gaicontinue, limit);
+        mergePages(data);
+        state.continue = data.continue || null;
+        renderCards();
+        if (!state.continue) showNotice('Reached end; no more files.');
+      } catch (e) {
+        showError('Failed to load more: ' + e.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function loadAll() {
+      if (state.isLoading || !state.continue) return;
+      setLoading(true);
+      try {
+        const limit = Number($batchSize.value) || 100;
+        while (state.continue && !state.abortController.signal.aborted) {
+          const data = await fetchBatch(state.continue.gaicontinue, limit);
+          mergePages(data);
+          state.continue = data.continue || null;
+          renderCards();
+          await new Promise(r => setTimeout(r, 80));
+        }
+        if (!state.continue) showNotice('All files loaded.');
+      } catch (e) {
+        if (e.name !== 'AbortError') showError('Failed while loading all: ' + e.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function stopLoading() {
+      if (state.abortController) state.abortController.abort();
+      setLoading(false);
+    }
+
+    // ---- Template panel ----
+    function renderTemplates(filter = '') {
+      const q = (filter || '').trim().toLowerCase();
+      $tplList.textContent = '';
+      const frag = document.createDocumentFragment();
+
+      TEMPLATE_GROUPS.forEach(group => {
+        const matches = group.items.filter(it =>
+          !q ||
+          it.name.toLowerCase().includes(q) ||
+          (it.label && it.label.toLowerCase().includes(q)) ||
+          group.title.toLowerCase().includes(q)
+        );
+        if (!matches.length) return;
+
+        const wrap = document.createElement('div');
+        const h = document.createElement('div');
+        h.className = 'text-xs font-semibold text-slate-700 uppercase';
+        h.textContent = group.title;
+        wrap.appendChild(h);
+
+        const list = document.createElement('div');
+        list.className = 'mt-2 grid grid-cols-1 gap-2';
+        matches.forEach(it => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 border border-slate-200 rounded px-2 py-2';
+          const left = document.createElement('div');
+          left.className = 'min-w-0';
+          left.innerHTML = `<div class="text-sm font-medium truncate">{{${escapeHtml(it.name)}}}</div>
+                            <div class="text-xs text-slate-500 truncate">${escapeHtml(it.label || '')}</div>`;
+          const btns = document.createElement('div');
+          btns.className = 'flex items-center gap-2';
+          const copyTpl = document.createElement('button');
+          copyTpl.className = 'px-2 py-1 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded hover:bg-emerald-100';
+          copyTpl.textContent = 'Copy {{…}}';
+          copyTpl.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(`{{${it.name}}}`);
+              copyTpl.textContent = 'Copied!';
+              setTimeout(() => copyTpl.textContent = 'Copy {{…}}', 1000);
+            } catch (e) {
+              showError('Clipboard copy failed. ' + e.message);
+            }
+          });
+
+          const openTplPage = document.createElement('a');
+          openTplPage.className = 'px-2 py-1 text-xs bg-slate-50 text-slate-700 border border-slate-200 rounded hover:bg-slate-100';
+          openTplPage.textContent = 'Template';
+          openTplPage.target = '_blank';
+          openTplPage.rel = 'noopener';
+          openTplPage.href = `${wikiBase()}${encodeTitleForUrl('Template:' + it.name)}`;
+
+          btns.appendChild(copyTpl);
+          btns.appendChild(openTplPage);
+
+          row.appendChild(left);
+          row.appendChild(btns);
+          list.appendChild(row);
+        });
+
+        wrap.appendChild(list);
+        frag.appendChild(wrap);
+      });
+
+      $tplList.appendChild(frag);
+    }
+
+    // ---- Guide modal controls ----
+    let lastFocus = null;
+    function openGuide() {
+      lastFocus = document.activeElement;
+      $guideModal.classList.remove('hidden');
+      $guideModal.setAttribute('aria-hidden', 'false');
+      $guideClose.focus();
+    }
+    function closeGuide() {
+      $guideModal.classList.add('hidden');
+      $guideModal.setAttribute('aria-hidden', 'true');
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    }
+    $guideModal.addEventListener('click', (e) => {
+      if (e.target?.dataset?.close === 'overlay') closeGuide();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$guideModal.classList.contains('hidden')) {
+        closeGuide();
+      }
+    });
+
+    // ---- Host switching (NEW) ----
+    function resetViewForHostChange() {
+      stopLoading();
+      // Clear data and filters
+      state.pages.clear();
+      state.order = [];
+      state.continue = null;
+      state.filters = { query: '', ext: '', cat: '' };
+
+      // Reset form controls
+      $searchInput.value = '';
+      $extFilter.value = '';
+      $catFilter.value = '';
+
+      // Clear UI and update
+      $grid.textContent = '';
+      updateCategoryOptions();
+      renderTemplates($tplSearch.value);
+      updateStats();
+      showNotice(`Switched host to ${currentHost().label}. Click "Load first" to fetch files.`);
+    }
+
+    function changeHost(key) {
+      if (!HOSTS[key]) return;
+      if (state.hostKey !== key) {
+        state.hostKey = key;
+        resetViewForHostChange();
+      } else {
+        // Even if same key picked again, still reset per request
+        resetViewForHostChange();
+      }
+    }
+
+    // ---- Events ----
+    $hostSelect.addEventListener('change', () => changeHost($hostSelect.value)); // NEW
+
+    $btnLoadFirst.addEventListener('click', loadFirst);
+    $btnLoadMore.addEventListener('click', loadMore);
+    $btnLoadAll.addEventListener('click', loadAll);
+    $btnStop.addEventListener('click', stopLoading);
+
+    $searchInput.addEventListener('input', () => { state.filters.query = $searchInput.value || ''; renderCards(); });
+    $extFilter.addEventListener('change', () => { state.filters.ext = $extFilter.value || ''; renderCards(); });
+    $catFilter.addEventListener('change', () => { state.filters.cat = $catFilter.value || ''; renderCards(); });
+
+    $tplSearch.addEventListener('input', () => { renderTemplates($tplSearch.value); });
+
+    $btnGuide.addEventListener('click', openGuide);
+    $guideClose.addEventListener('click', closeGuide);
+
+    // ---- Init ----
+    // (Optional: load persisted host)
+    try {
+      const savedHost = localStorage.getItem('uh_hostKey');
+      if (savedHost && HOSTS[savedHost]) {
+        state.hostKey = savedHost;
+        $hostSelect.value = savedHost;
+      }
+    } catch {}
+    // Persist host on change
+    $hostSelect.addEventListener('change', () => {
+      try { localStorage.setItem('uh_hostKey', $hostSelect.value); } catch {}
+    });
+
+    renderTemplates();
+    updateCategoryOptions();
+    // loadFirst(); // Uncomment to auto-load on page open
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact Form | Utaite Wiki Fandom</title>
+    <title>Contact Form | Utaite Wiki Helper Tools</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,12 +78,12 @@
     
     <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-indigo-100 dark:border-slate-700/60 shadow-sm">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
-            <a href="/utaitewiki/" class="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors group">
+            <a href="/" class="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors group">
                 <i class="fas fa-arrow-left group-hover:-translate-x-1 transition-transform duration-200"></i>
                 <span>Back to Home</span>
             </a>
             <div class="flex items-center space-x-3">
-                <a href="https://utaite.fandom.com/wiki/" target="_blank"><span class="inline-block text-sm font-medium text-gray-700 dark:text-gray-300 hidden sm:inline">Utaite Wiki Fandom</span></a>
+                <a href="https://utaite.wiki/wiki/" target="_blank"><span class="inline-block text-sm font-medium text-gray-700 dark:text-gray-300 hidden sm:inline">Utaite Wiki</span></a>
                 <button id="themeToggleBtn" class="p-2 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition-all" aria-label="Toggle theme">
                     <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -270,7 +270,7 @@
 
             const copyrightElement = document.getElementById('copyright');
             if (copyrightElement) {
-                copyrightElement.textContent = `© ${new Date().getFullYear()} Utaite Wiki Fandom Utilities. This is an unofficial fan project.`;
+                copyrightElement.textContent = `© ${new Date().getFullYear()} Utaite Wiki Helper Tools.`;
             }
 
             const contactForm = document.getElementById('contactForm');
