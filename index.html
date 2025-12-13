@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Utaite Wiki Fandom Utilities</title>
+    <title>Utaite Wiki Helper Tools</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <style type="text/tailwindcss">
         @custom-variant dark (&:where(.dark, .dark *));
 
@@ -39,22 +40,22 @@
     
     <nav class="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-indigo-100 dark:border-slate-700/60 shadow-sm">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
-            <a href="/utaitewiki" class="flex items-center space-x-3">
+            <a href="#" class="flex items-center space-x-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
                 </svg>
-                <span class="font-semibold text-xl text-gray-700 dark:text-gray-200">Utaite Wiki Tools</span>
+                <span class="font-semibold text-xl text-gray-700 dark:text-gray-200">Utaite Wiki Helper Tools</span>
             </a>
             <div class="flex items-center space-x-2 sm:space-x-3">
-                <a href="/utaitewiki" class="text-gray-600 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors hidden md:inline-flex items-center space-x-1.5 text-sm font-medium px-2 py-1 rounded-md">
+                <a href="#" class="text-gray-600 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors hidden md:inline-flex items-center space-x-1.5 text-sm font-medium px-2 py-1 rounded-md">
                     <i class="fa-solid fa-house"></i>
                     <span>Home</span>
                 </a>
-                <a href="https://utaite.fandom.com" target="_blank" class="text-gray-600 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors hidden md:inline-flex items-center space-x-1.5 text-sm font-medium px-2 py-1 rounded-md">
+                <a href="https://utaite.miraheze.org" target="_blank" class="text-gray-600 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors hidden md:inline-flex items-center space-x-1.5 text-sm font-medium px-2 py-1 rounded-md">
                     <i class="fa-solid fa-book-open-reader"></i>
                     <span>Wiki</span>
                 </a>
-                <a href="https://arknogh.github.io/utaitewiki/contact/" class="px-3 sm:px-4 py-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 transition-colors text-sm font-medium inline-flex items-center space-x-1.5 shadow-sm hover:shadow-md">
+                <a href="https://arknogh.infinityfreeapp.com/contact/" class="px-3 sm:px-4 py-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 transition-colors text-sm font-medium inline-flex items-center space-x-1.5 shadow-sm hover:shadow-md">
                     <i class="fa-solid fa-comment-dots"></i>
                     <span>Contact</span>
                 </a>
@@ -76,11 +77,11 @@
             <p id="main-description" class="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">Loading...</p>
             
             <div class="mt-10 inline-flex flex-wrap justify-center gap-3 sm:gap-4">
-                <a href="/utaitewiki#tools-section" class="px-6 py-3 bg-indigo-600 text-white dark:bg-indigo-500 dark:hover:bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors shadow-md hover:shadow-lg transform hover:scale-105 inline-flex items-center space-x-2 font-medium">
+                <a href="#tools-section" class="px-6 py-3 bg-indigo-600 text-white dark:bg-indigo-500 dark:hover:bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors shadow-md hover:shadow-lg transform hover:scale-105 inline-flex items-center space-x-2 font-medium">
                     <i class="fa-solid fa-screwdriver-wrench"></i>
                     <span>Browse Tools</span>
                 </a>
-                <a href="https://arknogh.github.io/utaitewiki/contact/" class="px-6 py-3 bg-white text-indigo-700 border border-indigo-300 dark:bg-slate-700 dark:text-indigo-300 dark:border-indigo-500/70 dark:hover:bg-slate-600 rounded-lg hover:bg-indigo-50 transition-colors shadow-sm hover:shadow-md transform hover:scale-105 inline-flex items-center space-x-2 font-medium">
+                <a href="https://arknogh.infinityfreeapp.com/contact/" class="px-6 py-3 bg-white text-indigo-700 border border-indigo-300 dark:bg-slate-700 dark:text-indigo-300 dark:border-indigo-500/70 dark:hover:bg-slate-600 rounded-lg hover:bg-indigo-50 transition-colors shadow-sm hover:shadow-md transform hover:scale-105 inline-flex items-center space-x-2 font-medium">
                     <i class="fa-solid fa-circle-question"></i>
                     <span>Get Help</span>
                 </a>
@@ -98,7 +99,7 @@
 
         <div id="tools-section" class="scroll-mt-20">
             <h2 class="text-3xl font-bold mb-10 text-center text-gray-700 dark:text-gray-200">
-                <span class="inline-block bg-indigo-100 text-indigo-800 dark:bg-indigo-700/30 dark:text-indigo-200 px-5 py-2 rounded-full">Available Utilities</span>
+                <span class="inline-block bg-indigo-100 text-indigo-800 dark:bg-indigo-700/30 dark:text-indigo-200 px-5 py-2 rounded-full">Available Tools</span>
             </h2>
             <div id="tools-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
                 <div class="bg-white/50 dark:bg-slate-800/30 rounded-xl shadow-lg p-6 animate-pulse min-h-[288px]">
@@ -137,8 +138,8 @@
                     <i class="fab fa-discord text-3xl"></i>
                 </a>
             </div>
-            <p class="mb-2 text-sm">More utilities will be added soon to help manage and improve the Utaite Wiki Fandom.</p>
-            <p class="text-xs text-gray-500 dark:text-gray-500">© 2025 Utaite Wiki Fandom Utilities. Made and maintained by Ark.</p>
+            <p class="mb-2 text-sm">More tools will be added soon!</p>
+            <p class="text-xs text-gray-500 dark:text-gray-500">© 2025 Utaite Wiki Helper Tools. Made and maintained by Ark.</p>
         </footer>
     </div>
 
@@ -225,8 +226,8 @@
                 }
                 const data = await response.json();
                 
-                document.getElementById('main-title').textContent = data.title || "Utaite Wiki Utilities";
-                document.getElementById('main-description').textContent = data.description || "A collection of tools to help manage and contribute to the Utaite Wiki Fandom.";
+                document.getElementById('main-title').textContent = data.title || "Utaite Wiki Helper Tools";
+                document.getElementById('main-description').textContent = data.description || "A collection of tools to help Utaite Wiki Editors.";
                 
                 toolsGrid.innerHTML = data.features.map(feature => createFeatureCard(feature)).join('');
                 
@@ -255,8 +256,8 @@
                 
             } catch (error) {
                 console.error('Error loading features.json:', error);
-                document.getElementById('main-title').textContent = "Utaite Wiki Utilities";
-                document.getElementById('main-description').textContent = "A collection of tools to help manage and contribute to the Utaite Wiki Fandom.";
+                document.getElementById('main-title').textContent = "Utaite Wiki Helper Tools";
+                document.getElementById('main-description').textContent = "A collection of tools to help manage and contribute to the Utaite Wiki on Miraheze.";
                 toolsGrid.innerHTML = `
                 <div class="sm:col-span-2 lg:col-span-3 text-center py-12 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200 dark:border-red-700/50">
                     <i class="fa-solid fa-circle-exclamation text-5xl text-red-400 dark:text-red-500 mb-6"></i>

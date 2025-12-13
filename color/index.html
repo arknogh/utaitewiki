@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Playground</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold">Color Playground</h1>
+            <button id="themeToggle" class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                <svg class="w-6 h-6 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <svg class="w-6 h-6 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Color Picker Section -->
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Color Picker</h2>
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="flex-1">
+                    <label class="block text-sm font-medium mb-2">Pick a Color</label>
+                    <input type="color" id="colorPicker" value="#2b3233" class="w-full h-12 rounded-lg border-2 border-gray-300 dark:border-gray-600 cursor-pointer">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm font-medium mb-2">Preview</label>
+                    <div id="colorPreview" class="w-full h-12 rounded-lg border-2 border-gray-300 dark:border-gray-600" style="background-color: #2b3233;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Color Converter Section -->
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Color Converter</h2>
+            
+            <!-- Input Section -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium mb-2">Enter Color Value</label>
+                <div class="flex gap-2">
+                    <select id="inputFormat" class="px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg">
+                        <option value="hex">HEX</option>
+                        <option value="rgb">RGB</option>
+                        <option value="hsl">HSL</option>
+                        <option value="cmyk">CMYK</option>
+                    </select>
+                    <input type="text" id="colorInput" placeholder="e.g., #2b3233 or rgb(43, 50, 51)" class="flex-1 px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg">
+                    <button id="convertBtn" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">Convert</button>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 bg-white dark:bg-gray-700 rounded-lg">
+                    <h3 class="font-semibold text-sm mb-2">HEX</h3>
+                    <div id="hexOutput" class="text-lg font-mono p-2 bg-gray-100 dark:bg-gray-600 rounded border cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-500 transition-colors">#2b3233</div>
+                </div>
+                <div class="p-4 bg-white dark:bg-gray-700 rounded-lg">
+                    <h3 class="font-semibold text-sm mb-2">RGB</h3>
+                    <div id="rgbOutput" class="text-lg font-mono p-2 bg-gray-100 dark:bg-gray-600 rounded border cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-500 transition-colors">rgb(43, 50, 51)</div>
+                </div>
+                <div class="p-4 bg-white dark:bg-gray-700 rounded-lg">
+                    <h3 class="font-semibold text-sm mb-2">HSL</h3>
+                    <div id="hslOutput" class="text-lg font-mono p-2 bg-gray-100 dark:bg-gray-600 rounded border cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-500 transition-colors">hsl(198, 8%, 18%)</div>
+                </div>
+                <div class="p-4 bg-white dark:bg-gray-700 rounded-lg">
+                    <h3 class="font-semibold text-sm mb-2">CMYK</h3>
+                    <div id="cmykOutput" class="text-lg font-mono p-2 bg-gray-100 dark:bg-gray-600 rounded border cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-500 transition-colors">cmyk(16%, 2%, 0%, 80%)</div>
+                </div>
+            </div>
+
+            <!-- Color Swatch -->
+            <div class="mt-6">
+                <h3 class="font-semibold text-sm mb-2">Color Swatch</h3>
+                <div id="colorSwatch" class="w-full h-16 rounded-lg border-2 border-gray-300 dark:border-gray-600" style="background-color: #2b3233;"></div>
+            </div>
+        </div>
+
+        <!-- Palette Generator -->
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+            <h2 class="text-xl font-semibold mb-4">Color Palette Generator</h2>
+            <div class="flex gap-4 mb-4">
+                <button id="generatePalette" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors">Generate Palette</button>
+                <select id="paletteType" class="px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg">
+                    <option value="complementary">Complementary</option>
+                    <option value="analogous">Analogous</option>
+                    <option value="triadic">Triadic</option>
+                    <option value="monochromatic">Monochromatic</option>
+                </select>
+            </div>
+            <div id="paletteContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+        </div>
+    </div>
+    <footer class="text-center mt-12 text-xs text-gray-500 dark:text-gray-400">
+        <p id="copyright"></p><br/><br/><br/><br/>
+    </footer>
+
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        // Check for saved theme preference or default to 'light'
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        html.classList.toggle('dark', currentTheme === 'dark');
+        
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            const newTheme = html.classList.contains('dark') ? 'dark' : 'light';
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // Color conversion functions
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                l: Math.round(l * 100)
+            };
+        }
+
+        function hslToRgb(h, s, l) {
+            h /= 360;
+            s /= 100;
+            l /= 100;
+            const hue2rgb = (p, q, t) => {
+                if (t < 0) t += 1;
+                if (t > 1) t -= 1;
+                if (t < 1/6) return p + (q - p) * 6 * t;
+                if (t < 1/2) return q;
+                if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                return p;
+            };
+
+            let r, g, b;
+            if (s === 0) {
+                r = g = b = l;
+            } else {
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                r = hue2rgb(p, q, h + 1/3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1/3);
+            }
+
+            return {
+                r: Math.round(r * 255),
+                g: Math.round(g * 255),
+                b: Math.round(b * 255)
+            };
+        }
+
+        function rgbToCmyk(r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+            const k = 1 - Math.max(r, g, b);
+            const c = (1 - r - k) / (1 - k) || 0;
+            const m = (1 - g - k) / (1 - k) || 0;
+            const y = (1 - b - k) / (1 - k) || 0;
+
+            return {
+                c: Math.round(c * 100),
+                m: Math.round(m * 100),
+                y: Math.round(y * 100),
+                k: Math.round(k * 100)
+            };
+        }
+
+        function cmykToRgb(c, m, y, k) {
+            c /= 100;
+            m /= 100;
+            y /= 100;
+            k /= 100;
+            const r = 255 * (1 - c) * (1 - k);
+            const g = 255 * (1 - m) * (1 - k);
+            const b = 255 * (1 - y) * (1 - k);
+
+            return {
+                r: Math.round(r),
+                g: Math.round(g),
+                b: Math.round(b)
+            };
+        }
+
+        function parseColorInput(input, format) {
+            input = input.trim();
+            
+            switch (format) {
+                case 'hex':
+                    return hexToRgb(input);
+                case 'rgb':
+                    const rgbMatch = input.match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/);
+                    return rgbMatch ? {
+                        r: parseInt(rgbMatch[1]),
+                        g: parseInt(rgbMatch[2]),
+                        b: parseInt(rgbMatch[3])
+                    } : null;
+                case 'hsl':
+                    const hslMatch = input.match(/hsl\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*\)/);
+                    if (hslMatch) {
+                        return hslToRgb(parseInt(hslMatch[1]), parseInt(hslMatch[2]), parseInt(hslMatch[3]));
+                    }
+                    return null;
+                case 'cmyk':
+                    const cmykMatch = input.match(/cmyk\(\s*(\d+)%\s*,\s*(\d+)%\s*,\s*(\d+)%\s*,\s*(\d+)%\s*\)/);
+                    if (cmykMatch) {
+                        return cmykToRgb(parseInt(cmykMatch[1]), parseInt(cmykMatch[2]), parseInt(cmykMatch[3]), parseInt(cmykMatch[4]));
+                    }
+                    return null;
+                default:
+                    return null;
+            }
+        }
+
+        function updateColorOutputs(rgb) {
+            if (!rgb) return;
+            
+            const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+            const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+            const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+            
+            document.getElementById('hexOutput').textContent = hex;
+            document.getElementById('rgbOutput').textContent = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+            document.getElementById('hslOutput').textContent = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+            document.getElementById('cmykOutput').textContent = `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`;
+            
+            document.getElementById('colorSwatch').style.backgroundColor = hex;
+            document.getElementById('colorPreview').style.backgroundColor = hex;
+            document.getElementById('colorPicker').value = hex;
+        }
+
+        // Update placeholder based on selected format
+        function updatePlaceholder() {
+            const format = document.getElementById('inputFormat').value;
+            const input = document.getElementById('colorInput');
+            
+            switch (format) {
+                case 'hex':
+                    input.placeholder = '#2b3233';
+                    input.value = input.value.startsWith('#') ? input.value : '#' + input.value.replace('#', '');
+                    break;
+                case 'rgb':
+                    input.placeholder = 'rgb(43, 50, 51)';
+                    if (!input.value.startsWith('rgb(')) {
+                        input.value = 'rgb(43, 50, 51)';
+                    }
+                    break;
+                case 'hsl':
+                    input.placeholder = 'hsl(198, 8%, 18%)';
+                    if (!input.value.startsWith('hsl(')) {
+                        input.value = 'hsl(198, 8%, 18%)';
+                    }
+                    break;
+                case 'cmyk':
+                    input.placeholder = 'cmyk(16%, 2%, 0%, 80%)';
+                    if (!input.value.startsWith('cmyk(')) {
+                        input.value = 'cmyk(16%, 2%, 0%, 80%)';
+                    }
+                    break;
+            }
+        }
+
+        // Event listeners
+        document.getElementById('inputFormat').addEventListener('change', updatePlaceholder);
+        
+        document.getElementById('colorPicker').addEventListener('input', (e) => {
+            const rgb = hexToRgb(e.target.value);
+            updateColorOutputs(rgb);
+        });
+
+        document.getElementById('convertBtn').addEventListener('click', () => {
+            const input = document.getElementById('colorInput').value;
+            const format = document.getElementById('inputFormat').value;
+            const rgb = parseColorInput(input, format);
+            
+            if (rgb) {
+                updateColorOutputs(rgb);
+            } else {
+                alert('Invalid color format. Please check your input.');
+            }
+        });
+
+        // Copy to clipboard functionality
+        document.querySelectorAll('[id$="Output"]').forEach(output => {
+            output.addEventListener('click', () => {
+                navigator.clipboard.writeText(output.textContent);
+                const original = output.textContent;
+                output.textContent = 'Copied!';
+                setTimeout(() => {
+                    output.textContent = original;
+                }, 1000);
+            });
+        });
+
+        // Palette generator
+        function generatePalette() {
+            const baseColor = document.getElementById('colorPicker').value;
+            const type = document.getElementById('paletteType').value;
+            const baseRgb = hexToRgb(baseColor);
+            const baseHsl = rgbToHsl(baseRgb.r, baseRgb.g, baseRgb.b);
+            
+            let colors = [];
+            
+            switch (type) {
+                case 'complementary':
+                    colors = [
+                        baseColor,
+                        rgbToHex(...Object.values(hslToRgb((baseHsl.h + 180) % 360, baseHsl.s, baseHsl.l)))
+                    ];
+                    break;
+                case 'analogous':
+                    colors = [
+                        rgbToHex(...Object.values(hslToRgb((baseHsl.h - 30 + 360) % 360, baseHsl.s, baseHsl.l))),
+                        baseColor,
+                        rgbToHex(...Object.values(hslToRgb((baseHsl.h + 30) % 360, baseHsl.s, baseHsl.l)))
+                    ];
+                    break;
+                case 'triadic':
+                    colors = [
+                        baseColor,
+                        rgbToHex(...Object.values(hslToRgb((baseHsl.h + 120) % 360, baseHsl.s, baseHsl.l))),
+                        rgbToHex(...Object.values(hslToRgb((baseHsl.h + 240) % 360, baseHsl.s, baseHsl.l)))
+                    ];
+                    break;
+                case 'monochromatic':
+                    colors = [
+                        rgbToHex(...Object.values(hslToRgb(baseHsl.h, baseHsl.s, Math.max(baseHsl.l - 40, 0)))),
+                        rgbToHex(...Object.values(hslToRgb(baseHsl.h, baseHsl.s, Math.max(baseHsl.l - 20, 0)))),
+                        baseColor,
+                        rgbToHex(...Object.values(hslToRgb(baseHsl.h, baseHsl.s, Math.min(baseHsl.l + 20, 100)))),
+                        rgbToHex(...Object.values(hslToRgb(baseHsl.h, baseHsl.s, Math.min(baseHsl.l + 40, 100))))
+                    ];
+                    break;
+            }
+            
+            const container = document.getElementById('paletteContainer');
+            container.innerHTML = '';
+            
+            colors.forEach(color => {
+                const colorDiv = document.createElement('div');
+                colorDiv.className = 'h-20 rounded-lg border-2 border-gray-300 dark:border-gray-600 cursor-pointer hover:scale-105 transition-transform';
+                colorDiv.style.backgroundColor = color;
+                colorDiv.title = color;
+                colorDiv.addEventListener('click', () => {
+                    document.getElementById('colorPicker').value = color;
+                    const rgb = hexToRgb(color);
+                    updateColorOutputs(rgb);
+                });
+                container.appendChild(colorDiv);
+            });
+        }
+
+        document.getElementById('generatePalette').addEventListener('click', generatePalette);
+
+        // Initialize with default color
+        updateColorOutputs(hexToRgb('#2b3233'));
+        updatePlaceholder(); // Set initial placeholder
+        generatePalette();
+
+        const copyrightElement = document.getElementById('copyright');
+        if (copyrightElement) {
+            copyrightElement.textContent = `© ${new Date().getFullYear()} Utaite Wiki Helper Tools.`;
+        }
+    </script>
+</body>
+</html>
